@@ -1,0 +1,2737 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GeoTag AR API",
+    "description": "Python FastAPI REST backend for cross-platform GeoTag AR.",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get Catalog",
+        "operationId": "get_catalog_api_v1_catalog_get",
+        "parameters": [
+          {
+            "name": "category_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Id"
+            }
+          },
+          {
+            "name": "subcategory_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subcategory Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markers/{icon_id}": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get Marker Image",
+        "operationId": "get_marker_image_api_v1_markers__icon_id__get",
+        "parameters": [
+          {
+            "name": "icon_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Icon Id"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "composite",
+                "raw"
+              ],
+              "type": "string",
+              "default": "composite",
+              "title": "Variant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/capabilities/evaluate": {
+      "post": {
+        "tags": [
+          "capabilities"
+        ],
+        "summary": "Check Capabilities",
+        "operationId": "check_capabilities_api_v1_capabilities_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilityProbeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARCapabilities"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create Session",
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARSessionSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_api_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARSessionSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Stop Session",
+        "operationId": "stop_session_api_v1_sessions__session_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/select-icon": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Select Icon",
+        "operationId": "select_icon_api_v1_sessions__session_id__select_icon_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectIconRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARSessionSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/tracking": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Update Tracking",
+        "operationId": "update_tracking_api_v1_sessions__session_id__tracking_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackingUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ARSessionSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/focus": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Update Focus",
+        "operationId": "update_focus_api_v1_sessions__session_id__focus_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/anchors": {
+      "post": {
+        "tags": [
+          "anchors"
+        ],
+        "summary": "Create Anchor",
+        "operationId": "create_anchor_api_v1_sessions__session_id__anchors_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnchorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedAnchor"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "anchors"
+        ],
+        "summary": "Clear Anchors",
+        "operationId": "clear_anchors_api_v1_sessions__session_id__anchors_delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/anchors/{anchor_id}": {
+      "patch": {
+        "tags": [
+          "anchors"
+        ],
+        "summary": "Reposition Anchor",
+        "operationId": "reposition_anchor_api_v1_sessions__session_id__anchors__anchor_id__patch",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "anchor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Anchor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepositionAnchorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacedAnchor"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "anchors"
+        ],
+        "summary": "Remove Anchor",
+        "operationId": "remove_anchor_api_v1_sessions__session_id__anchors__anchor_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "anchor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Anchor Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/location/reverse-geocode": {
+      "post": {
+        "tags": [
+          "location"
+        ],
+        "summary": "Reverse Geocode",
+        "operationId": "reverse_geocode_api_v1_location_reverse_geocode_post",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "description": "Latitude in degrees (-90..90)",
+              "title": "Lat"
+            },
+            "description": "Latitude in degrees (-90..90)"
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "description": "Longitude in degrees (-180..180)",
+              "title": "Lon"
+            },
+            "description": "Longitude in degrees (-180..180)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReverseGeocodeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/captures": {
+      "post": {
+        "tags": [
+          "captures"
+        ],
+        "summary": "Create Capture",
+        "operationId": "create_capture_api_v1_captures_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_capture_api_v1_captures_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ARCapabilities": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "title": "Platform"
+          },
+          "supported": {
+            "type": "boolean",
+            "title": "Supported"
+          },
+          "tracking": {
+            "type": "string",
+            "enum": [
+              "6dof-world",
+              "limited",
+              "unsupported"
+            ],
+            "title": "Tracking"
+          },
+          "markerless_tracking": {
+            "type": "boolean",
+            "title": "Markerless Tracking"
+          },
+          "hit_testing": {
+            "type": "boolean",
+            "title": "Hit Testing"
+          },
+          "composite_capture": {
+            "type": "boolean",
+            "title": "Composite Capture"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform",
+          "supported",
+          "tracking",
+          "markerless_tracking",
+          "hit_testing",
+          "composite_capture"
+        ],
+        "title": "ARCapabilities"
+      },
+      "ARCategoryDefinition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "subcategories": {
+            "items": {
+              "$ref": "#/components/schemas/ARSubcategoryDefinition"
+            },
+            "type": "array",
+            "title": "Subcategories"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "subcategories"
+        ],
+        "title": "ARCategoryDefinition"
+      },
+      "ARIconDefinition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitle"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "category_id": {
+            "type": "string",
+            "title": "Category Id"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "subcategory_id": {
+            "type": "string",
+            "title": "Subcategory Id"
+          },
+          "subcategory_name": {
+            "type": "string",
+            "title": "Subcategory Name"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "raw_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Url"
+          },
+          "marker_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker Url"
+          },
+          "default_scale": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Default Scale",
+            "default": [
+              0.3,
+              0.3,
+              0.3
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "label",
+          "category_id",
+          "category_name",
+          "subcategory_id",
+          "subcategory_name"
+        ],
+        "title": "ARIconDefinition"
+      },
+      "ARSessionMetrics": {
+        "properties": {
+          "last_focus_latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Focus Latency Ms"
+          },
+          "last_placement_latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Placement Latency Ms"
+          },
+          "last_capture_latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Capture Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ARSessionMetrics"
+      },
+      "ARSessionSnapshot": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "title": "Platform"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "tracking_source": {
+            "type": "string",
+            "enum": [
+              "arcore",
+              "arkit",
+              "webxr",
+              "8thwall",
+              "server-vio",
+              "3dof-orientation",
+              "unknown"
+            ],
+            "title": "Tracking Source",
+            "default": "unknown"
+          },
+          "is_verified_6dof": {
+            "type": "boolean",
+            "title": "Is Verified 6Dof",
+            "default": false
+          },
+          "physical_accuracy_verified": {
+            "type": "boolean",
+            "title": "Physical Accuracy Verified",
+            "default": false
+          },
+          "capabilities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ARCapabilities"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/TrackingStatus"
+          },
+          "selected_icon_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Icon Id"
+          },
+          "preview_enabled": {
+            "type": "boolean",
+            "title": "Preview Enabled",
+            "default": false
+          },
+          "preview_pose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "focus_state": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "searching",
+              "ready"
+            ],
+            "title": "Focus State",
+            "default": "unavailable"
+          },
+          "focused_hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/PlacedAnchor"
+            },
+            "type": "array",
+            "title": "Anchors"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/ARSessionMetrics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "platform",
+          "active",
+          "tracking"
+        ],
+        "title": "ARSessionSnapshot"
+      },
+      "ARSubcategoryDefinition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ARSubcategoryDefinition"
+      },
+      "Body_create_capture_api_v1_captures_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "anchors_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchors Json"
+          },
+          "gps_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Json"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
+          },
+          "require_location": {
+            "type": "boolean",
+            "title": "Require Location",
+            "default": true
+          },
+          "require_stamp": {
+            "type": "boolean",
+            "title": "Require Stamp",
+            "default": true
+          },
+          "geocode": {
+            "type": "boolean",
+            "title": "Geocode",
+            "default": true
+          },
+          "tracking_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "arcore",
+                  "arkit",
+                  "webxr",
+                  "8thwall",
+                  "server-vio",
+                  "3dof-orientation",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Source"
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "png",
+              "jpeg"
+            ],
+            "title": "Output Format",
+            "default": "auto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_create_capture_api_v1_captures_post"
+      },
+      "CameraIntrinsics": {
+        "properties": {
+          "fx": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fx"
+          },
+          "fy": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fy"
+          },
+          "cx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cx"
+          },
+          "cy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cy"
+          },
+          "viewport_width": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Viewport Width"
+          },
+          "viewport_height": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Viewport Height"
+          },
+          "vertical_fov_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 179.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vertical Fov Deg"
+          },
+          "distortion": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distortion"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "calibrated",
+              "estimated"
+            ],
+            "title": "Source",
+            "default": "estimated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "viewport_width",
+          "viewport_height"
+        ],
+        "title": "CameraIntrinsics"
+      },
+      "CapabilityProbeRequest": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "title": "Platform"
+          },
+          "is_secure_context": {
+            "type": "boolean",
+            "title": "Is Secure Context",
+            "default": true
+          },
+          "has_webgl2": {
+            "type": "boolean",
+            "title": "Has Webgl2",
+            "default": false
+          },
+          "has_wasm": {
+            "type": "boolean",
+            "title": "Has Wasm",
+            "default": false
+          },
+          "has_camera": {
+            "type": "boolean",
+            "title": "Has Camera",
+            "default": false
+          },
+          "has_imu": {
+            "type": "boolean",
+            "title": "Has Imu",
+            "default": false
+          },
+          "requires_motion_permission": {
+            "type": "boolean",
+            "title": "Requires Motion Permission",
+            "default": false
+          },
+          "has_arcore_or_arkit": {
+            "type": "boolean",
+            "title": "Has Arcore Or Arkit",
+            "default": false
+          },
+          "has_webxr_ar": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Webxr Ar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform"
+        ],
+        "title": "CapabilityProbeRequest"
+      },
+      "CaptureAssetMetadata": {
+        "properties": {
+          "anchor_id": {
+            "type": "string",
+            "title": "Anchor Id"
+          },
+          "category_id": {
+            "type": "string",
+            "title": "Category Id"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "subcategory_id": {
+            "type": "string",
+            "title": "Subcategory Id"
+          },
+          "subcategory_name": {
+            "type": "string",
+            "title": "Subcategory Name"
+          },
+          "icon_id": {
+            "type": "string",
+            "title": "Icon Id"
+          },
+          "icon_name": {
+            "type": "string",
+            "title": "Icon Name"
+          },
+          "icon_subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Subtitle"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "anchor_id",
+          "category_id",
+          "category_name",
+          "subcategory_id",
+          "subcategory_name",
+          "icon_id",
+          "icon_name"
+        ],
+        "title": "CaptureAssetMetadata"
+      },
+      "CaptureLocationStamp": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "accuracy_meters": {
+            "type": "number",
+            "title": "Accuracy Meters"
+          },
+          "location_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Name"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "address_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeocodingAddressDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location_timestamp_iso": {
+            "type": "string",
+            "title": "Location Timestamp Iso"
+          },
+          "captured_at_iso": {
+            "type": "string",
+            "title": "Captured At Iso"
+          },
+          "local_captured_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Captured At"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "coordinate_source": {
+            "type": "string",
+            "const": "device-gps",
+            "title": "Coordinate Source",
+            "default": "device-gps"
+          },
+          "location_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "inaccurate",
+              "stale",
+              "unavailable"
+            ],
+            "title": "Location Status"
+          },
+          "geocoding_status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unavailable",
+              "failed",
+              "timeout",
+              "skipped"
+            ],
+            "title": "Geocoding Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracy_meters",
+          "location_timestamp_iso",
+          "captured_at_iso",
+          "location_status",
+          "geocoding_status"
+        ],
+        "title": "CaptureLocationStamp"
+      },
+      "CaptureResult": {
+        "properties": {
+          "image_uri": {
+            "type": "string",
+            "title": "Image Uri"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "saved_to_camera_roll": {
+            "type": "boolean",
+            "title": "Saved To Camera Roll",
+            "default": false
+          },
+          "placed_anchors": {
+            "items": {
+              "$ref": "#/components/schemas/PlacedAnchor"
+            },
+            "type": "array",
+            "title": "Placed Anchors"
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/CaptureAssetMetadata"
+            },
+            "type": "array",
+            "title": "Assets"
+          },
+          "coordinate_source": {
+            "type": "string",
+            "const": "device-gps",
+            "title": "Coordinate Source",
+            "default": "device-gps"
+          },
+          "tracking_source": {
+            "type": "string",
+            "enum": [
+              "arcore",
+              "arkit",
+              "webxr",
+              "8thwall",
+              "server-vio",
+              "3dof-orientation",
+              "unknown"
+            ],
+            "title": "Tracking Source",
+            "default": "unknown"
+          },
+          "is_verified_6dof": {
+            "type": "boolean",
+            "title": "Is Verified 6Dof",
+            "default": false
+          },
+          "physical_accuracy_verified": {
+            "type": "boolean",
+            "title": "Physical Accuracy Verified",
+            "default": false
+          },
+          "location_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "inaccurate",
+              "stale",
+              "unavailable"
+            ],
+            "title": "Location Status"
+          },
+          "processing_status": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "stamped",
+              "failed"
+            ],
+            "title": "Processing Status"
+          },
+          "stamped": {
+            "type": "boolean",
+            "title": "Stamped"
+          },
+          "location_stamp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureLocationStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captured_at_iso": {
+            "type": "string",
+            "title": "Captured At Iso"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image_uri",
+          "file_name",
+          "mime_type",
+          "placed_anchors",
+          "assets",
+          "location_status",
+          "processing_status",
+          "stamped",
+          "captured_at_iso"
+        ],
+        "title": "CaptureResult"
+      },
+      "CatalogResponse": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/ARCategoryDefinition"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "icons": {
+            "items": {
+              "$ref": "#/components/schemas/ARIconDefinition"
+            },
+            "type": "array",
+            "title": "Icons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "categories",
+          "icons"
+        ],
+        "title": "CatalogResponse"
+      },
+      "CreateAnchorRequest": {
+        "properties": {
+          "icon_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Id"
+          },
+          "use_focused_hit": {
+            "type": "boolean",
+            "title": "Use Focused Hit",
+            "default": true
+          },
+          "hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intrinsics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CameraIntrinsics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "now_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CreateAnchorRequest"
+      },
+      "CreateSessionRequest": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "title": "Platform"
+          },
+          "tracking_source": {
+            "type": "string",
+            "enum": [
+              "arcore",
+              "arkit",
+              "webxr",
+              "8thwall",
+              "server-vio",
+              "3dof-orientation",
+              "unknown"
+            ],
+            "title": "Tracking Source",
+            "default": "unknown"
+          },
+          "require_full_world_tracking": {
+            "type": "boolean",
+            "title": "Require Full World Tracking",
+            "default": true
+          },
+          "initial_icon_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial Icon Id"
+          },
+          "intrinsics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CameraIntrinsics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapabilityProbeRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "platform"
+        ],
+        "title": "CreateSessionRequest"
+      },
+      "ErrorSummary": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "AR_UNSUPPORTED",
+              "CAMERA_PERMISSION_DENIED",
+              "SESSION_NOT_ACTIVE",
+              "SESSION_ALREADY_ACTIVE",
+              "SCENE_NOT_READY",
+              "TRACKING_UNAVAILABLE",
+              "ICON_NOT_FOUND",
+              "INVALID_ICON",
+              "HIT_TEST_FAILED",
+              "NO_SURFACE_FOUND",
+              "ANCHOR_NOT_FOUND",
+              "CAPTURE_FAILED",
+              "LOCATION_PERMISSION_DENIED",
+              "LOCATION_DISABLED",
+              "LOCATION_UNAVAILABLE",
+              "LOCATION_INACCURATE",
+              "LOCATION_STALE",
+              "LOCATION_TIMEOUT",
+              "GEOCODING_FAILED",
+              "STAMP_FAILED",
+              "ADAPTER_ERROR"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorSummary"
+      },
+      "FocusUpdateRequest": {
+        "properties": {
+          "screen_point": {
+            "$ref": "#/components/schemas/ScreenPoint"
+          },
+          "hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intrinsics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CameraIntrinsics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "now_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "screen_point"
+        ],
+        "title": "FocusUpdateRequest"
+      },
+      "FocusUpdateResponse": {
+        "properties": {
+          "focus_state": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "searching",
+              "ready"
+            ],
+            "title": "Focus State"
+          },
+          "focused_hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "focus_state",
+          "latency_ms"
+        ],
+        "title": "FocusUpdateResponse"
+      },
+      "GeocodingAddressDetails": {
+        "properties": {
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Street"
+          },
+          "locality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GeocodingAddressDetails"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "python": {
+            "type": "string",
+            "title": "Python"
+          },
+          "depth_model_loaded": {
+            "type": "boolean",
+            "title": "Depth Model Loaded"
+          },
+          "category_count": {
+            "type": "integer",
+            "title": "Category Count"
+          },
+          "subcategory_count": {
+            "type": "integer",
+            "title": "Subcategory Count"
+          },
+          "asset_count": {
+            "type": "integer",
+            "title": "Asset Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "python",
+          "depth_model_loaded",
+          "category_count",
+          "subcategory_count",
+          "asset_count"
+        ],
+        "title": "HealthResponse"
+      },
+      "HitTestResult": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "plane",
+              "feature-point",
+              "estimated-surface"
+            ],
+            "title": "Type"
+          },
+          "position": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Position"
+          },
+          "rotation": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Rotation",
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "distance_meters": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Meters"
+          },
+          "acquired_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquired At Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "position"
+        ],
+        "title": "HitTestResult"
+      },
+      "PlacedAnchor": {
+        "properties": {
+          "anchor_id": {
+            "type": "string",
+            "title": "Anchor Id"
+          },
+          "icon_id": {
+            "type": "string",
+            "title": "Icon Id"
+          },
+          "icon_name": {
+            "type": "string",
+            "title": "Icon Name"
+          },
+          "icon_subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon Subtitle"
+          },
+          "category_id": {
+            "type": "string",
+            "title": "Category Id"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "subcategory_id": {
+            "type": "string",
+            "title": "Subcategory Id"
+          },
+          "subcategory_name": {
+            "type": "string",
+            "title": "Subcategory Name"
+          },
+          "position": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Position"
+          },
+          "rotation": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Rotation"
+          },
+          "scale": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Scale"
+          },
+          "surface_type": {
+            "type": "string",
+            "enum": [
+              "plane",
+              "feature-point",
+              "estimated-surface"
+            ],
+            "title": "Surface Type"
+          },
+          "tracking_source": {
+            "type": "string",
+            "enum": [
+              "arcore",
+              "arkit",
+              "webxr",
+              "8thwall",
+              "server-vio",
+              "3dof-orientation",
+              "unknown"
+            ],
+            "title": "Tracking Source",
+            "default": "unknown"
+          },
+          "is_verified_6dof": {
+            "type": "boolean",
+            "title": "Is Verified 6Dof",
+            "default": false
+          },
+          "physical_accuracy_verified": {
+            "type": "boolean",
+            "title": "Physical Accuracy Verified",
+            "default": false
+          },
+          "created_at_iso": {
+            "type": "string",
+            "title": "Created At Iso"
+          },
+          "updated_at_iso": {
+            "type": "string",
+            "title": "Updated At Iso"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "anchor_id",
+          "icon_id",
+          "icon_name",
+          "category_id",
+          "category_name",
+          "subcategory_id",
+          "subcategory_name",
+          "position",
+          "rotation",
+          "scale",
+          "surface_type",
+          "created_at_iso",
+          "updated_at_iso"
+        ],
+        "title": "PlacedAnchor"
+      },
+      "RepositionAnchorRequest": {
+        "properties": {
+          "use_focused_hit": {
+            "type": "boolean",
+            "title": "Use Focused Hit",
+            "default": true
+          },
+          "hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HitTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "now_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RepositionAnchorRequest"
+      },
+      "ReverseGeocodeResponse": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "location_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Name"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "address_details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeocodingAddressDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geocoding_status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unavailable",
+              "failed",
+              "timeout",
+              "skipped"
+            ],
+            "title": "Geocoding Status"
+          },
+          "cache_hit": {
+            "type": "boolean",
+            "title": "Cache Hit",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "geocoding_status"
+        ],
+        "title": "ReverseGeocodeResponse"
+      },
+      "ScreenPoint": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "space": {
+            "type": "string",
+            "enum": [
+              "normalized",
+              "pixels"
+            ],
+            "title": "Space",
+            "default": "normalized"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "ScreenPoint"
+      },
+      "SelectIconRequest": {
+        "properties": {
+          "icon_id": {
+            "type": "string",
+            "title": "Icon Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "icon_id"
+        ],
+        "title": "SelectIconRequest"
+      },
+      "StopSessionResponse": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "idle",
+            "title": "Status",
+            "default": "idle"
+          },
+          "cleared_anchor_count": {
+            "type": "integer",
+            "title": "Cleared Anchor Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "cleared_anchor_count"
+        ],
+        "title": "StopSessionResponse"
+      },
+      "TrackingStatus": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "initializing",
+              "tracking",
+              "limited",
+              "lost"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "none",
+              "initializing",
+              "excessive-motion",
+              "insufficient-features",
+              "insufficient-light",
+              "relocalizing",
+              "unknown"
+            ],
+            "title": "Reason",
+            "default": "none"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "tracking_source": {
+            "type": "string",
+            "enum": [
+              "arcore",
+              "arkit",
+              "webxr",
+              "8thwall",
+              "server-vio",
+              "3dof-orientation",
+              "unknown"
+            ],
+            "title": "Tracking Source",
+            "default": "unknown"
+          },
+          "updated_at_iso": {
+            "type": "string",
+            "title": "Updated At Iso"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "updated_at_iso"
+        ],
+        "title": "TrackingStatus"
+      },
+      "TrackingUpdateRequest": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "initializing",
+              "tracking",
+              "limited",
+              "lost"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "none",
+              "initializing",
+              "excessive-motion",
+              "insufficient-features",
+              "insufficient-light",
+              "relocalizing",
+              "unknown"
+            ],
+            "title": "Reason",
+            "default": "none"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "tracking_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "arcore",
+                  "arkit",
+                  "webxr",
+                  "8thwall",
+                  "server-vio",
+                  "3dof-orientation",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Source"
+          },
+          "updated_at_iso": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At Iso"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "TrackingUpdateRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

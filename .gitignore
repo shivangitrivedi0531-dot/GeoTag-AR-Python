@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Environment, secrets & certificates
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Logs & temporary files
+*.log
+*.jsonl
+*.tmp
+
+# Experimental ML weights / OpenVINO caches (never commit)
+ir_models/
+hf_cache/
+ov_cache/
+ov_pkgs/
+*.xml
+*.bin
+*.pt
+*.onnx
+
+# Android build outputs & local machine config
+clients/android/.gradle/
+clients/android/.kotlin/
+clients/android/build/
+clients/android/app/build/
+clients/android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# iOS generated files & build outputs
+clients/ios/DerivedData/
+clients/ios/build/
+clients/ios/*.xcodeproj/
+clients/ios/*.xcworkspace/
+clients/ios/Pods/
+*.ipa
+*.dSYM.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

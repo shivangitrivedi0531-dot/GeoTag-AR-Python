@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>GeoTag AR</title>
+    <link rel="stylesheet" type="text/css" href="/ar/style.css" />
+
+    <!-- Exact verified Stage 1 dependencies (Three.js 0.172.0 + XRExtras + self-hosted @8thwall/engine-binary@1.0.0) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.172.0/build/three.module.min.js",
+          "three/addons/": "https://unpkg.com/three@0.172.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      window.THREE = { ...THREE };
+      window.dispatchEvent(new Event("geotag-three-ready"));
+    </script>
+
+    <script src="//cdn.8thwall.com/web/xrextras/xrextras.js"></script>
+    <script async src="/8thwall/xr.js" crossorigin="anonymous" data-preload-chunks="slam"></script>
+  </head>
+  <body>
+    <canvas id="camerafeed"></canvas>
+
+    <div id="reticle" aria-hidden="true"></div>
+    <div id="reticle-label">Initializing 8th Wall…</div>
+
+    <div id="top-bar">
+      <div class="badge" id="tracking-badge">AR: loading…</div>
+      <div class="badge" id="sensor-badge">GPS: auto on capture</div>
+    </div>
+
+    <div id="anchor-strip" hidden></div>
+
+    <section id="asset-drawer" hidden aria-label="Engineering Asset Catalog">
+      <div class="drawer-head">
+        <strong id="drawer-title">Engineering Assets (358)</strong>
+        <span id="search-count" class="count-pill"></span>
+        <button id="btn-close-assets" type="button" class="mini">Done</button>
+      </div>
+      <div class="picker-row">
+        <label class="field">
+          <span>Category (8)</span>
+          <select id="cat-select"></select>
+        </label>
+        <label class="field">
+          <span>Subcategory (optional)</span>
+          <select id="sub-select"></select>
+        </label>
+      </div>
+      <input
+        id="asset-search"
+        type="search"
+        placeholder="Search assets by name…"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-label="Search engineering assets"
+      />
+      <div id="icon-strip" class="icon-strip"></div>
+    </section>
+
+    <section id="hud" aria-label="GeoTag AR Controls">
+      <div class="selected-row">
+        <img id="selected-thumb" alt="" hidden />
+        <div class="selected-meta">
+          <strong id="selected-name">Loading catalog…</strong>
+          <span id="selected-sub">Connecting to Python FastAPI /api/v1/catalog</span>
+        </div>
+        <span class="chip" id="anchor-count">0 placed</span>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-assets" type="button">Assets (358)</button>
+        <button id="btn-apply" type="button" class="apply" disabled>Apply Asset</button>
+        <button id="btn-move" type="button" disabled>Move</button>
+        <button id="btn-remove" type="button" disabled>Remove</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-capture" type="button" class="primary" disabled>Capture</button>
+        <button id="btn-clear" type="button" disabled>Clear</button>
+      </div>
+
+      <div id="license">
+        Evaluation build — XR Engine SLAM binary &copy; 2026 Niantic Spatial, Inc., provided &ldquo;AS IS&rdquo; under the
+        <a href="/LICENSE" target="_blank" rel="noopener">XR Engine License Agreement</a>.
+      </div>
+    </section>
+
+    <div id="stamp-preview" hidden>
+      <div class="preview-card">
+        <img id="stamp-img" alt="Stamped AR capture" />
+        <pre id="stamp-meta"></pre>
+        <div class="btn-row">
+          <a id="stamp-download" class="btn-link" download="geotag_ar_capture.jpg">Download</a>
+          <button id="btn-close-preview" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/ar/app.js"></script>
+  </body>
+</html>

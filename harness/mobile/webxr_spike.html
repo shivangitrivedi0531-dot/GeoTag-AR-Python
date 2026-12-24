@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GeoTag AR — Android Chrome WebXR Capture Spike</title>
+    <style>
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html, body { margin: 0; width: 100%; height: 100dvh; background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+      #xr-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+      #overlay { position: fixed; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+      #hud { pointer-events: auto; background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+      #reticle { position: fixed; left: 50%; top: 45%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2.5px solid #e2e8f0; border-radius: 50%; pointer-events: none; z-index: 2; }
+      #reticle.ready { border-color: #22c55e; }
+      .row { display: flex; gap: 6px; flex-wrap: wrap; }
+      button { flex: 1 1 auto; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-weight: 600; font-size: 12px; }
+      button.primary { background: #2563eb; border-color: #3b82f6; }
+      button.accent { background: #16a34a; border-color: #22c55e; }
+      button:disabled { opacity: 0.4; }
+      pre { margin: 0; padding: 7px; border-radius: 8px; background: #020617; border: 1px solid #334155; font-size: 10px; white-space: pre-wrap; color: #bae6fd; max-height: 30dvh; overflow: auto; }
+      .note { font-size: 10px; color: #cbd5e1; line-height: 1.3; }
+    </style>
+  </head>
+  <body>
+    <canvas id="xr-canvas"></canvas>
+    <div id="reticle"></div>
+    <div id="overlay">
+      <div id="hud">
+        <div class="note">
+          <strong>Isolated Android Chrome WebXR Spike</strong> — Tests real ARCore 6DoF hit-test +
+          whether <code>camera-access</code> allows composite <code>toBlob()</code> / <code>readPixels()</code> capture.
+          (Not supported in iOS Safari.)
+        </div>
+        <div class="row">
+          <button id="btn-start" class="primary" disabled>Start WebXR</button>
+          <button id="btn-test-cap" class="accent" disabled>Test Capture</button>
+          <button id="btn-stop" disabled>Stop</button>
+        </div>
+        <pre id="diag">Checking navigator.xr immersive-ar support…</pre>
+      </div>
+    </div>
+
+    <script type="module">
+      const canvas = document.getElementById("xr-canvas");
+      const overlay = document.getElementById("overlay");
+      const reticle = document.getElementById("reticle");
+      const btnStart = document.getElementById("btn-start");
+      const btnTestCap = document.getElementById("btn-test-cap");
+      const btnStop = document.getElementById("btn-stop");
+      const diag = document.getElementById("diag");
+
+      let xrSession = null;
+      let gl = null;
+      let refSpace = null;
+      let hitSource = null;
+      let xrBinding = null;
+      let lastHitPose = null;
+      let cameraTexAvailable = false;
+      let frameCount = 0;
+
+      function log(line) {
+        diag.textContent = line;
+      }
+
+      async function checkSupport() {
+        if (!window.isSecureContext) {
+          log("BLOCKED: HTTPS or localhost required.");
+          return;
+        }
+        if (!navigator.xr) {
+          log("UNSUPPORTED: navigator.xr missing (expected on iOS Safari; use Android Chrome with ARCore).");
+          return;
+        }
+        try {
+          const ok = await navigator.xr.isSessionSupported("immersive-ar");
+          if (!ok) {
+            log("UNSUPPORTED: immersive-ar not available on this device/browser.");
+            return;
+          }
+          btnStart.disabled = false;
+          log("READY: immersive-ar supported. Tap Start WebXR to test camera-access + capture.");
+        } catch (err) {
+          log(`ERROR: ${err.message}`);
+        }
+      }
+
+      function probeCapture(view) {
+        const lines = [`frames=${frameCount}`, `hit=${lastHitPose ? "YES" : "NO"}`];
+        if (lastHitPose) {
+          const p = lastHitPose.transform.position;
+          lines.push(`pos=[${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)}] m`);
+        }
+
+        // 1. Standard canvas.toBlob() check (only sees WebGL objects, NOT native passthrough)
+        canvas.toBlob((blob) => {
+          lines.push(`canvas.toBlob: ${blob ? `OK (${blob.size} B, likely transparent w/o raw camera)` : "BLOCKED/NULL"}`);
+
+          // 2. camera-access texture check
+          if (xrBinding && view?.camera && typeof xrBinding.getCameraImage === "function") {
+            try {
+              const tex = xrBinding.getCameraImage(view.camera);
+              cameraTexAvailable = Boolean(tex);
+              lines.push(`camera-access texture: ${tex ? `${view.camera.width}x${view.camera.height}` : "null"}`);
+              if (tex) {
+                const fbo = gl.createFramebuffer();
+                gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+                const px = new Uint8Array(4);
+                gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+                const err = gl.getError();
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                gl.deleteFramebuffer(fbo);
+                lines.push(`readPixels(raw cam tex): err=${err} rgba=[${Array.from(px).join(",")}]`);
+              }
+            } catch (exc) {
+              lines.push(`camera-access/readPixels BLOCKED: ${exc.name}: ${exc.message}`);
+            }
+          } else {
+            lines.push("camera-access: NOT granted or XRWebGLBinding.getCameraImage unavailable");
+          }
+          log(lines.join("\n"));
+        }, "image/png");
+      }
+
+      let pendingCaptureProbe = false;
+
+      btnStart.addEventListener("click", async () => {
+        try {
+          gl = canvas.getContext("webgl2", { xrCompatible: true, alpha: true, preserveDrawingBuffer: true });
+          await gl.makeXRCompatible();
+          xrSession = await navigator.xr.requestSession("immersive-ar", {
+            requiredFeatures: ["local-floor", "hit-test"],
+            optionalFeatures: ["camera-access", "dom-overlay", "anchors"],
+            domOverlay: { root: overlay },
+          });
+          xrSession.addEventListener("end", () => {
+            xrSession = null;
+            hitSource = null;
+            xrBinding = null;
+            btnStart.disabled = false;
+            btnTestCap.disabled = true;
+            btnStop.disabled = true;
+            reticle.classList.remove("ready");
+          });
+
+          const layer = new XRWebGLLayer(xrSession, gl);
+          await xrSession.updateRenderState({ baseLayer: layer });
+          if (typeof XRWebGLBinding !== "undefined") {
+            try {
+              xrBinding = new XRWebGLBinding(xrSession, gl);
+            } catch {
+              xrBinding = null;
+            }
+          }
+
+          refSpace = await xrSession.requestReferenceSpace("local-floor");
+          const viewerSpace = await xrSession.requestReferenceSpace("viewer");
+          hitSource = await xrSession.requestHitTestSource({ space: viewerSpace });
+
+          btnStart.disabled = true;
+          btnTestCap.disabled = false;
+          btnStop.disabled = false;
+          const features = xrSession.enabledFeatures ? Array.from(xrSession.enabledFeatures).join(", ") : "n/a";
+          log(`ACTIVE: tracking_source=webxr\nenabledFeatures: ${features}`);
+
+          const onFrame = (_t, frame) => {
+            if (!xrSession) return;
+            xrSession.requestAnimationFrame(onFrame);
+            frameCount += 1;
+            const pose = frame.getViewerPose(refSpace);
+            if (!pose) return;
+            const hits = hitSource ? frame.getHitTestResults(hitSource) : [];
+            lastHitPose = hits.length > 0 ? hits[0].getPose(refSpace) : null;
+            reticle.classList.toggle("ready", Boolean(lastHitPose));
+
+            gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+            if (pendingCaptureProbe && pose.views.length > 0) {
+              pendingCaptureProbe = false;
+              probeCapture(pose.views[0]);
+            }
+          };
+          xrSession.requestAnimationFrame(onFrame);
+        } catch (err) {
+          log(`START FAILED: ${err.name}: ${err.message}`);
+        }
+      });
+
+      btnTestCap.addEventListener("click", () => {
+        pendingCaptureProbe = true;
+      });
+      btnStop.addEventListener("click", () => {
+        if (xrSession) void xrSession.end();
+      });
+
+      void checkSupport();
+    </script>
+  </body>
+</html>
