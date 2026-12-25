@@ -2,7 +2,7 @@
 
 This guide defines the production contract for integrating **native Android (ARCore)**, **native iOS (ARKit / App Clip)**, and **React Native** clients with the Python FastAPI backend (`/api/v1`).
 
-> **Experimental modules disabled by default:** `GEOTAG_SERVER_VIO=false`, `GEOTAG_EXPERIMENTAL_DEPTH=false`, and `GEOTAG_ENABLE_MOBILE_HARNESS=false`. Custom XFeat server-side SLAM has been halted; all production 6DoF world tracking runs on-device via ARCore or ARKit.
+> All production 6DoF world tracking runs on-device via ARCore, ARKit, or the integrated self-hosted WebAR module (`/ar`). Experimental server-side tracking and legacy test harnesses have been removed.
 
 ---
 
@@ -210,7 +210,7 @@ All errors return:
 ```
 The complete set of 21 `GeoTagARErrorCode` values is defined in `src/geotag_ar/core/errors.py` and mirrored in `docs/openapi.json`.
 
-## 7. Pure-Browser Status (Unresolved Requirement)
-Pure-browser support remains an active requirement and is **not** removed:
-- **Android Chrome WebXR `immersive-ar`:** Pending physical device verification of `/harness/mobile/webxr_spike.html` to confirm whether Chrome permits composite camera + marker `toBlob()` export via `camera-access`.
-- **iPhone Safari (pure web):** **Unresolved** without (1) an **iOS App Clip** launching native ARKit from Safari QR/Smart App Banner, (2) legal sign-off on self-hosted `8th Wall XR Engine Binary`, or (3) paid SDK approval (`Zappar` / `Blippar`).
+## 7. Pure-Browser Status
+- **Integrated WebAR (`/ar` and `/stage2`):** Uses the self-hosted `@8thwall/engine-binary@1.0.0` + Three.js `0.172.0` pipeline (physically verified on iPhone Safari; Android Chrome verification pending).
+- **Android Chrome WebXR `immersive-ar`:** Separate optional browser API; composite camera + marker `toBlob()` capture via `camera-access` remains unverified on physical hardware.
+- **8th Wall Commercial Licensing:** Requires legal review before commercial production deployment (see `web/vendor/8thwall/LICENSE`).

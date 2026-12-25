@@ -50,10 +50,32 @@ let lastGps = null;
 // Three.js objects managed strictly by XR8.Threejs.pipelineModule()
 let threeScene = null;
 let threeCamera = null;
+let threeRenderer = null;
 let groundPlane = null;
 let raycaster = null;
 let textureLoader = null;
 let reticleNdc = null;
+
+const BILLBOARD_YAW_DEADBAND_RAD = (0.3 * Math.PI) / 180;
+const BILLBOARD_YAW_SMOOTH_RATE = 10.0;
+const UI_SYNC_INTERVAL_MS = 100;
+let lastUpdatePerfMs = 0;
+let lastUiSyncMs = 0;
+let lastTrackingStatus = "";
+
+function shortestAngleDelta(current, target) {
+  let d = (target - current) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d <= -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+function computeBillboardYaw(anchorPos, cameraPos) {
+  const dx = cameraPos.x - anchorPos.x;
+  const dz = cameraPos.z - anchorPos.z;
+  if (dx * dx + dz * dz < 1e-6) return null;
+  return Math.atan2(dx, dz);
+}
 
 const textureCache = new Map(); // iconId -> Promise<THREE.Texture>
 const placedAnchors = [];       // { id, icon, group, source, dist, surfaceBased, createdAtIso }
@@ -76,8 +98,16 @@ function loadMarkerTexture(iconId) {
     textureLoader.load(
       markerUrl(iconId, "composite"),
       (tex) => {
-        tex.minFilter = THREE.LinearFilter;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
+        const maxAniso =
+          threeRenderer &&
+          threeRenderer.capabilities &&
+          typeof threeRenderer.capabilities.getMaxAnisotropy === "function"
+            ? threeRenderer.capabilities.getMaxAnisotropy()
+            : 1;
+        tex.anisotropy = Math.max(1, Math.min(8, maxAniso));
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -235,6 +265,10 @@ async function applySelectedAsset() {
     const tex = await loadMarkerTexture(icon.id);
     const scale = computeScale(target.dist);
     const group = createUprightMarkerGroup(tex, target.pos, scale);
+    if (threeCamera) {
+      const initialYaw = computeBillboardYaw(group.position, threeCamera.position);
+      if (initialYaw !== null) group.rotation.set(0, initialYaw, 0);
+    }
     threeScene.add(group);
     const entry = {
       id: `a-${++anchorSeq}`,
@@ -262,6 +296,10 @@ function moveActiveAnchor() {
   const target = resolveReticleTarget();
   if (!target) return;
   entry.group.position.copy(target.pos);
+  if (threeCamera) {
+    const yaw = computeBillboardYaw(entry.group.position, threeCamera.position);
+    if (yaw !== null) entry.group.rotation.set(0, yaw, 0);
+  }
   entry.source = target.source;
   entry.dist = target.dist;
   entry.surfaceBased = target.surfaceBased;
@@ -504,12 +542,16 @@ async function captureAndStamp() {
 const geotagStage2PipelineModule = () => ({
   name: "geotag-stage2-assets",
   onStart: () => {
-    const { scene, camera } = XR8.Threejs.xrScene();
+    const { scene, camera, renderer } = XR8.Threejs.xrScene();
     threeScene = scene;
     threeCamera = camera;
+    threeRenderer = renderer;
     raycaster = new THREE.Raycaster();
     textureLoader = new THREE.TextureLoader();
     reticleNdc = new THREE.Vector2(RETICLE_X * 2 - 1, 1 - RETICLE_Y * 2);
+    lastUpdatePerfMs = performance.now();
+    lastUiSyncMs = 0;
+    lastTrackingStatus = "";
 
     THREE.ColorManagement.enabled = false;
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
@@ -533,17 +575,35 @@ const geotagStage2PipelineModule = () => ({
     syncUi();
   },
   onUpdate: ({ processCpuResult }) => {
+    const nowMs = performance.now();
+    const dt = lastUpdatePerfMs > 0
+      ? Math.min(0.1, Math.max(0.001, (nowMs - lastUpdatePerfMs) / 1000))
+      : 1 / 60;
+    lastUpdatePerfMs = nowMs;
+
     const reality = processCpuResult && processCpuResult.reality;
     if (reality && reality.trackingStatus) {
       trackingStatus = reality.trackingStatus;
     }
-    // Keep every placed marker strictly upright & facing camera around vertical Y-axis only
+    // Frame-rate-independent Y-axis billboard smoothing with shortest-angle wrap & 0.3 deg deadband.
+    // World-space anchor positions (a.group.position) are NEVER modified or smoothed.
     if (threeCamera) {
+      const alpha = 1 - Math.exp(-BILLBOARD_YAW_SMOOTH_RATE * dt);
       for (const a of placedAnchors) {
-        a.group.lookAt(threeCamera.position.x, a.group.position.y, threeCamera.position.z);
+        const targetYaw = computeBillboardYaw(a.group.position, threeCamera.position);
+        if (targetYaw === null) continue;
+        const delta = shortestAngleDelta(a.group.rotation.y, targetYaw);
+        if (Math.abs(delta) < BILLBOARD_YAW_DEADBAND_RAD) continue;
+        a.group.rotation.y += delta * alpha;
       }
     }
-    syncUi();
+
+    const statusChanged = trackingStatus !== lastTrackingStatus;
+    if (statusChanged || (nowMs - lastUiSyncMs) >= UI_SYNC_INTERVAL_MS) {
+      lastTrackingStatus = trackingStatus;
+      lastUiSyncMs = nowMs;
+      syncUi();
+    }
   },
 });
 

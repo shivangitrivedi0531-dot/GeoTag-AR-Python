@@ -27,19 +27,7 @@ class Settings:
     geocode_cache_ttl_seconds: float = 300.0
     stamp_jpeg_quality: int = 95
     marker_cache_size: int = 128
-    depth_enabled: bool = False
     enable_web_ar: bool = True
-    enable_mobile_harness: bool = False
-    experimental_depth_enabled: bool = False
-    ov_pkgs_dir: Path | None = None
-    ov_model_path: Path | None = None
-    ov_model_domain: str = "indoor"
-    ov_device: str = "GPU"
-    ov_cache_dir: Path | None = None
-    depth_log_path: Path | None = None
-    server_vio_enabled: bool = False
-    xfeat_model_path: Path | None = None
-    xfeat_device: str = "GPU"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -47,11 +35,6 @@ class Settings:
         icons_dir = Path(icons_override) if icons_override else DEFAULT_PROJECT_ROOT / "assets" / "icons"
         catalog_override = os.getenv("GEOTAG_CATALOG_PATH")
         catalog_path = Path(catalog_override) if catalog_override else icons_dir / "catalog.json"
-        ov_pkgs = os.getenv("GEOTAG_OV_PKGS_DIR")
-        ov_model = os.getenv("GEOTAG_OV_MODEL_PATH")
-        ov_cache = os.getenv("GEOTAG_OV_CACHE_DIR")
-        depth_log = os.getenv("GEOTAG_DEPTH_LOG_PATH")
-        xfeat_model = os.getenv("GEOTAG_XFEAT_MODEL_PATH")
         return cls(
             project_root=DEFAULT_PROJECT_ROOT,
             icons_dir=icons_dir,
@@ -76,19 +59,5 @@ class Settings:
             geocode_cache_ttl_seconds=float(os.getenv("GEOTAG_GEOCODE_CACHE_TTL_SECONDS", "300")),
             stamp_jpeg_quality=int(os.getenv("GEOTAG_STAMP_JPEG_QUALITY", "95")),
             marker_cache_size=int(os.getenv("GEOTAG_MARKER_CACHE_SIZE", "128")),
-            depth_enabled=os.getenv("GEOTAG_DEPTH_ENABLED", "false").lower() in {"1", "true", "yes"},
             enable_web_ar=os.getenv("GEOTAG_ENABLE_WEB_AR", "true").lower() in {"1", "true", "yes"},
-            enable_mobile_harness=os.getenv("GEOTAG_ENABLE_MOBILE_HARNESS", "false").lower()
-            in {"1", "true", "yes"},
-            experimental_depth_enabled=os.getenv("GEOTAG_EXPERIMENTAL_DEPTH", "false").lower()
-            in {"1", "true", "yes"},
-            ov_pkgs_dir=Path(ov_pkgs) if ov_pkgs else None,
-            ov_model_path=Path(ov_model) if ov_model else None,
-            ov_model_domain=os.getenv("GEOTAG_OV_MODEL_DOMAIN", "indoor").strip().lower(),
-            ov_device=os.getenv("GEOTAG_OV_DEVICE", "GPU").strip().upper(),
-            ov_cache_dir=Path(ov_cache) if ov_cache else None,
-            depth_log_path=Path(depth_log) if depth_log else None,
-            server_vio_enabled=os.getenv("GEOTAG_SERVER_VIO", "false").lower() in {"1", "true", "yes"},
-            xfeat_model_path=Path(xfeat_model) if xfeat_model else None,
-            xfeat_device=os.getenv("GEOTAG_XFEAT_DEVICE", "GPU").strip().upper(),
         )

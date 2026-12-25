@@ -47,14 +47,10 @@ def build_router(prefix: str = "/api/v1") -> APIRouter:
     @router.get("/health", response_model=HealthResponse, tags=["system"])
     def health(request: Request) -> HealthResponse:
         registry = request.app.state.registry
-        bridge = getattr(request.app.state, "experimental_depth", None)
-        loaded = bool(bridge.status().get("loaded")) if bridge is not None else bool(
-            getattr(request.app.state, "depth_model_loaded", False)
-        )
         return HealthResponse(
             version=__version__,
             python=platform.python_version(),
-            depth_model_loaded=loaded,
+            depth_model_loaded=bool(getattr(request.app.state, "depth_model_loaded", False)),
             category_count=len(registry.get_categories()),
             subcategory_count=registry.subcategory_count(),
             asset_count=len(registry.list_icons()),

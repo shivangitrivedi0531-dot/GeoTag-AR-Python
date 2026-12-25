@@ -17,14 +17,13 @@ Self-contained Python 3.14 **FastAPI** backend and **WebAR module** (official 8t
 - **Standalone Native Testing Clients (`clients/`):**
   - **Android (`clients/android/`):** Kotlin + Google ARCore (`1.58.0`) + OpenGL ES 2.0 + `PixelCopy` + fresh `LocationManager` GPS.
   - **iOS (`clients/ios/`):** SwiftUI + Apple ARKit + SceneKit (`ARSCNView`) + `CoreLocation` *(requires macOS + Xcode to compile)*.
-- **Experimental modules (DEFAULT OFF):** `GEOTAG_SERVER_VIO=false`, `GEOTAG_EXPERIMENTAL_DEPTH=false`, `GEOTAG_ENABLE_MOBILE_HARNESS=false`.
 
 ---
 
 ## Quick Start (Python 3.14)
 
 ```powershell
-# 1. Install core dependencies (no PyTorch / OpenVINO required)
+# 1. Install core dependencies
 pip install -e ".[dev]"
 
 # 2. Start the self-contained server (serves /api/v1/*, /ar, /stage2, /8thwall/*, /LICENSE)
@@ -51,9 +50,6 @@ pytest
 | `GEOTAG_MAX_LOCATION_ACCURACY_METERS` | `100` | Maximum accepted GPS error radius |
 | `GEOTAG_MAX_LOCATION_AGE_MS` | `60000` | Maximum accepted GPS fix age |
 | `GEOTAG_STAMP_JPEG_QUALITY` | `95` | JPEG quality for stamped photo exports |
-| `GEOTAG_ENABLE_MOBILE_HARNESS` | `false` | Legacy diagnostic harness (`/harness/mobile`) |
-| `GEOTAG_EXPERIMENTAL_DEPTH` | `false` | Optional OpenVINO depth assist (disabled by default) |
-| `GEOTAG_SERVER_VIO` | `false` | Halted server-VIO prototype (disabled by default) |
 
 ---
 
@@ -104,8 +100,8 @@ All errors return `{ "error": { "name": "GeoTagARError", "code": "...", "message
    - WebAR on **iPhone Safari** has been physically verified (`Stage 1` + `Stage 2`).
    - Physical verification on **Android Chrome** (WebAR) and an **ARCore-supported Android phone** (`clients/android/app/build/outputs/apk/debug/app-debug.apk`) has not yet been completed.
    - `clients/ios/` source is complete and contract-tested, but requires **macOS + Xcode** to compile and sign.
-3. **Depth Estimation vs. Placement Distance:**
-   - Python/OpenVINO depth estimation is **disabled by default** (`GEOTAG_EXPERIMENTAL_DEPTH=false`).
+3. **Placement Distance vs. Measured Depth:**
+   - No ML depth model is bundled or enabled; `/api/v1/health` reports `depth_model_loaded: false` to preserve the API contract.
    - WebAR places assets via `XR8` visual SLAM hits, assumed `y = 0` ground raycast, or `2.5 m` estimated-distance reticle ray — none of these is physically measured sensor depth (e.g., LiDAR/ToF).
 4. **Reverse Geocoding Production Provider:**
    - Nominatim is for development/testing only (1 req/sec fair-use policy); configure a production geocoder before high-volume rollout.

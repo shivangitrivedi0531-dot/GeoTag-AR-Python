@@ -23,7 +23,7 @@ Copy [ci/build-ios.yml](ci/build-ios.yml) to `.github/workflows/build-ios.yml` i
 ### Path B — Install on Physical iPhone (TestFlight / Ad-Hoc)
 - Add Apple Developer signing (`TEAM_ID`, provisioning profile, `.p12` certificate) to your macOS CI runner (Codemagic / GitHub Actions / EAS-style signing) or open `GeoTagAR.xcodeproj` on a team/rented Mac (`MacStadium`, `AWS EC2 Mac`, `MacinCloud`).
 - Distribute the signed `.ipa` to your physical iPhone via **TestFlight** or **Ad-Hoc**.
-- On Windows, run FastAPI on port `8000` with `GEOTAG_SERVER_VIO=false`, expose it via `cloudflared` HTTPS tunnel, tap **API** in the iOS app, and paste the HTTPS URL (no iOS rebuild needed for backend changes).
+- On Windows, run FastAPI on port `8000`, expose it via `cloudflared` HTTPS tunnel, tap **API** in the iOS app, and paste the HTTPS URL (no iOS rebuild needed for backend changes).
 
 ### Path C — Local Mac + Xcode (Fastest ARKit Iteration)
 ```bash
